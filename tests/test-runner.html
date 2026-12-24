@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="system">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BrowseGuard — Automated Test Runner</title>
+  <link rel="stylesheet" href="../styles/variables.css">
+  <link rel="stylesheet" href="../styles/themes.css">
+  <link rel="stylesheet" href="../styles/common.css">
+  <link rel="stylesheet" href="../styles/components.css">
+  <link rel="stylesheet" href="test-runner.css">
+</head>
+<body>
+  <main class="runner-wrap">
+    <header class="flex items-center justify-between">
+      <div>
+        <h1>BrowseGuard Automated Test Suite</h1>
+        <p class="text-sm muted">Executes unit and mocked MV3 integration tests using Web Crypto API.</p>
+      </div>
+      <button id="btn-run-tests" type="button" class="btn btn-primary">Run All Tests</button>
+    </header>
+
+    <div id="summary-banner" class="alert alert-info">Ready to run tests.</div>
+    <section id="results-container" class="card"></section>
+  </main>
+
+  <script type="module" src="test-runner.js"></script>
+</body>
+</html>

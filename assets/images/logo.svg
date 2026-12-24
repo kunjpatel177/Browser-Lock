@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="bgShield" x1="16" y1="12" x2="112" y2="116" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0f62fe"/>
+      <stop offset="100%" stop-color="#0b3b9e"/>
+    </linearGradient>
+  </defs>
+  <path d="M64 10L18 28v33c0 29.5 19.6 56.2 46 63 26.4-6.8 46-33.5 46-63V28L64 10z" fill="url(#bgShield)"/>
+  <path d="M64 18L26 33v28c0 25 16.4 47.7 38 54.1 21.6-6.4 38-29.1 38-54.1V33L64 18z" stroke="#ffffff" stroke-opacity="0.22" stroke-width="2"/>
+  <rect x="44" y="57" width="40" height="30" rx="6" fill="#ffffff"/>
+  <path d="M51 57v-8c0-7.2 5.8-13 13-13s13 5.8 13 13v8" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="64" cy="70" r="4" fill="#0f62fe"/>
+  <rect x="62" y="72" width="4" height="8" rx="2" fill="#0f62fe"/>
+</svg>

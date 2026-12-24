@@ -1,0 +1,62 @@
+.recovery-viewport {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-6);
+}
+
+.recovery-card {
+  width: 100%;
+  max-width: 520px;
+  padding: var(--space-8);
+  box-shadow: var(--shadow-lg);
+}
+
+.recovery-header {
+  margin-bottom: var(--space-5);
+}
+
+.recovery-title {
+  font-size: var(--text-xl);
+  font-weight: 700;
+}
+
+.recovery-intro {
+  margin-bottom: var(--space-4);
+}
+
+#recovery-error {
+  margin-bottom: var(--space-4);
+}
+
+.new-key-box {
+  margin: var(--space-4) 0;
+  padding: var(--space-4);
+  background-color: var(--bg-surface-elevated);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  text-align: center;
+}
+
+.new-key-code {
+  display: block;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: var(--text-sm);
+  margin: var(--space-2) 0 var(--space-3);
+  word-break: break-all;
+}
+
+.justify-center {
+  justify-content: center;
+}
+
+.ack-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  margin-bottom: var(--space-4);
+  cursor: pointer;
+}

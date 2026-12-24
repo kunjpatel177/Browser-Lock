@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="system">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Locked</title>
+  <link rel="stylesheet" href="../styles/variables.css">
+  <link rel="stylesheet" href="../styles/themes.css">
+  <link rel="stylesheet" href="../styles/common.css">
+  <link rel="stylesheet" href="../styles/components.css">
+  <link rel="stylesheet" href="lock.css">
+</head>
+<body>
+  <main class="lock-viewport">
+    <section class="card lock-card" aria-labelledby="lock-heading">
+      <div id="preview-banner" class="alert alert-info hidden preview-banner">
+        Preview mode only — browser is not locked.
+      </div>
+
+      <div id="lock-brand-row" class="lock-brand">
+        <img id="lock-logo-img" src="../assets/images/logo.svg" alt="BrowseGuard logo" width="52" height="52">
+        <span class="badge badge-danger" id="lock-badge">Browser Locked</span>
+      </div>
+
+      <h1 id="lock-heading" class="lock-title">Browser Access Locked</h1>
+      <p id="lock-subtitle" class="lock-subtitle">
+        Enter your master password to unlock your browser session.
+      </p>
+      <p id="custom-greeting" class="lock-greeting hidden"></p>
+
+      <div class="lock-clock" aria-live="off">
+        <div id="clock-time" class="clock-time">--:--:--</div>
+        <div id="clock-date" class="clock-date">Loading date...</div>
+      </div>
+
+      <div id="cooldown-banner" class="alert alert-danger hidden" role="alert" aria-live="polite">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"/>
+          <polyline points="12 6 12 12 16 14"/>
+        </svg>
+        <div>
+          <strong>Temporary Lockout Active</strong>
+          <div id="cooldown-text" class="text-xs">Please wait...</div>
+        </div>
+      </div>
+
+      <div id="error-banner" class="alert alert-danger hidden" role="alert"></div>
+
+      <div id="auth-method-tabs" class="auth-tabs hidden" role="tablist" aria-label="Unlock method">
+        <button id="tab-method-password" type="button" class="auth-tab active" role="tab" aria-selected="true">Master Password</button>
+        <button id="tab-method-pin" type="button" class="auth-tab" role="tab" aria-selected="false">Quick PIN</button>
+      </div>
+
+      <form id="unlock-form" novalidate>
+        <div id="password-group" class="form-group">
+          <label for="master-password" class="form-label">Master Password</label>
+          <div class="password-wrapper">
+            <input
+              id="master-password"
+              type="password"
+              class="input"
+              placeholder="Enter master password"
+              autocomplete="current-password"
+              required
+            >
+            <button
+              id="toggle-password"
+              type="button"
+              class="password-toggle"
+              aria-label="Show password"
+              aria-pressed="false"
+            >
+              <svg class="icon-eye-open" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+              <svg class="icon-eye-closed hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+                <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+                <line x1="1" y1="1" x2="23" y2="23"/>
+              </svg>
+            </button>
+          </div>
+          <div id="attempts-hint" class="form-help"></div>
+        </div>
+
+        <div id="pin-group" class="form-group hidden">
+          <label for="quick-pin-input" class="form-label">Quick PIN</label>
+          <input
+            id="quick-pin-input"
+            type="password"
+            inputmode="numeric"
+            pattern="[0-9]*"
+            maxlength="12"
+            class="input mono"
+            placeholder="Enter 4–12 digit PIN"
+            autocomplete="off"
+          >
+          <div id="pin-attempts-hint" class="form-help"></div>
+        </div>
+
+        <button id="unlock-btn" type="submit" class="btn btn-primary btn-full">
+          <span id="unlock-btn-text">Unlock</span>
+          <span id="unlock-spinner" class="spinner hidden" aria-hidden="true"></span>
+        </button>
+      </form>
+
+      <div id="webauthn-box" class="webauthn-box hidden">
+        <button id="btn-webauthn-unlock" type="button" class="btn btn-secondary btn-full">
+          Unlock with Passkey / Biometrics
+        </button>
+      </div>
+
+      <div id="unlocked-state" class="hidden unlocked-box">
+        <div class="alert alert-success">
+          BrowseGuard is currently unlocked. You may close this tab or open settings.
+        </div>
+        <button id="open-settings-btn" type="button" class="btn btn-secondary btn-full">
+          Open Settings Dashboard
+        </button>
+      </div>
+
+      <div id="lock-footer" class="lock-footer">
+        <a id="forgot-password-link" href="../recovery/recovery.html">Forgot password? Use recovery key</a>
+      </div>
+
+      <p id="lock-privacy-note" class="text-xs muted lock-privacy-note">
+        Restoring tab URLs reloads pages after unlock and does not guarantee restoration of unsaved form inputs or page state.
+      </p>
+    </section>
+  </main>
+
+  <script type="module" src="lock.js"></script>
+</body>
+</html>

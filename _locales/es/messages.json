@@ -1,0 +1,26 @@
+{
+  "extName": {
+    "message": "BrowseGuard"
+  },
+  "extDescription": {
+    "message": "Bloqueo de navegador sin conexión, bloqueo automático de sesión y protección de sitios web con Web Crypto API."
+  },
+  "cmdLockBrowser": {
+    "message": "Bloquear el navegador inmediatamente con BrowseGuard"
+  },
+  "cmdPanicLock": {
+    "message": "Bloqueo de pánico: revocar accesos temporales y bloquear"
+  },
+  "statusLocked": {
+    "message": "Bloqueado"
+  },
+  "statusUnlocked": {
+    "message": "Desbloqueado"
+  },
+  "statusCooldown": {
+    "message": "Espera"
+  },
+  "statusSetupRequired": {
+    "message": "Configuración requerida"
+  }
+}

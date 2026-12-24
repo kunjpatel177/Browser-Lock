@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="system">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BrowseGuard — User Guide</title>
+  <link rel="stylesheet" href="../styles/variables.css">
+  <link rel="stylesheet" href="../styles/themes.css">
+  <link rel="stylesheet" href="../styles/common.css">
+  <link rel="stylesheet" href="../styles/components.css">
+  <link rel="stylesheet" href="guide.css">
+</head>
+<body>
+  <div class="guide-layout">
+    <aside class="guide-sidebar" aria-label="User Guide Sections">
+      <div class="guide-brand">
+        <img src="../assets/images/logo.svg" alt="BrowseGuard logo" width="34" height="34">
+        <div>
+          <div class="guide-brand-title">BrowseGuard</div>
+          <div class="text-xs muted">Complete User Guide</div>
+        </div>
+      </div>
+
+      <nav class="guide-nav">
+        <a href="#getting-started" class="guide-nav-link">1. Getting Started</a>
+        <a href="#locking-unlocking" class="guide-nav-link">2. Locking &amp; Unlocking</a>
+        <a href="#pin-biometrics" class="guide-nav-link">3. Quick PIN &amp; Biometrics</a>
+        <a href="#auto-lock-schedules" class="guide-nav-link">4. Auto-Lock &amp; Schedules</a>
+        <a href="#protected-websites" class="guide-nav-link">5. Protected Websites</a>
+        <a href="#security-protection" class="guide-nav-link">6. Brute-Force &amp; Alerts</a>
+        <a href="#logs-backups" class="guide-nav-link">7. Logs &amp; Backups</a>
+        <a href="#recovery-limitations" class="guide-nav-link">8. Recovery &amp; Limitations</a>
+      </nav>
+
+      <div class="guide-sidebar-actions">
+        <button id="btn-open-settings" type="button" class="btn btn-primary btn-full">Open Settings</button>
+        <div class="text-xs muted guide-dev-badge">Developed by <strong>Kunj M. Patel</strong></div>
+      </div>
+    </aside>
+
+    <main class="guide-content">
+      <header class="guide-hero card">
+        <div class="flex items-center justify-between gap-3 flex-wrap">
+          <div>
+            <span class="badge badge-info">Version 1.1.0</span>
+            <h1 class="guide-title">BrowseGuard User Guide</h1>
+            <p class="text-sm muted">
+              Everything you need to configure and use BrowseGuard safely across Google Chrome, Brave, and Microsoft Edge.
+            </p>
+          </div>
+          <div class="text-sm guide-author-card">
+            <div class="text-xs muted">Developer</div>
+            <strong>Kunj M. Patel</strong>
+          </div>
+        </div>
+      </header>
+
+      <section id="getting-started" class="card guide-section">
+        <h2>1. Getting Started &amp; First-Time Setup</h2>
+        <p class="text-sm">
+          When BrowseGuard is installed, the guided setup wizard opens automatically. You will create a strong
+          <strong>Master Password</strong> (at least 8 characters with 3+ character classes; 12+ characters recommended),
+          configure initial lock preferences, acknowledge Chromium extension boundaries, and save your one-time
+          <strong>160-bit Recovery Key</strong>.
+        </p>
+        <ul class="guide-list text-sm">
+          <li><strong>100% Offline Cryptography:</strong> Passwords, Quick PINs, and recovery keys are never stored in plaintext. Only 600,000-iteration PBKDF2-HMAC-SHA256 verification hashes with 256-bit random salts are stored locally.</li>
+          <li><strong>Save Your Recovery Key:</strong> Copy or download the 32-character `.txt` recovery key during setup and keep it in an offline password manager or safe location. It is shown only once.</li>
+        </ul>
+      </section>
+
+      <section id="locking-unlocking" class="card guide-section">
+        <h2>2. Locking &amp; Unlocking Your Browser</h2>
+        <p class="text-sm">
+          BrowseGuard provides multiple ways to protect your session without silently losing your open tab URLs:
+        </p>
+        <ul class="guide-list text-sm">
+          <li><strong>Dedicated Standalone Lock Window:</strong> Enabled by default. When locked (including on browser startup), existing normal windows are minimized and a standalone password-prompt window opens without a tab bar, address bar, or history shortcuts. Entering the correct password restores your windows and tabs.</li>
+          <li><strong>Manual &amp; Shortcut Lock:</strong> Click the BrowseGuard toolbar icon and press <strong>Lock Browser</strong>, or press <kbd>Ctrl+Shift+L</kbd> (<kbd>Command+Shift+L</kbd> on macOS). You can customize shortcuts at <code>chrome://extensions/shortcuts</code> (or <code>edge://extensions/shortcuts</code>).</li>
+          <li><strong>Lock This Tab:</strong> Lock only your currently active tab without locking the rest of your browser windows.</li>
+          <li><strong>Panic Lock:</strong> Immediately revokes all temporary website authorizations, clears sensitive settings access, and locks the entire browser.</li>
+          <li><strong>Protected Internal Pages:</strong> While locked, accessing <code>chrome://history</code>, <code>bookmarks</code>, <code>downloads</code>, or <code>settings/password-manager</code> automatically redirects to the lock screen (configurable in <strong>Settings &gt; General</strong>). Extension management pages remain accessible per browser rules.</li>
+        </ul>
+      </section>
+
+      <section id="pin-biometrics" class="card guide-section">
+        <h2>3. Quick PIN &amp; Biometric / Passkey Unlock</h2>
+        <p class="text-sm">
+          In <strong>Settings &gt; Security</strong>, you can enable faster everyday unlock methods alongside your Master Password:
+        </p>
+        <ul class="guide-list text-sm">
+          <li><strong>Quick-Unlock Numeric PIN:</strong> Set a 4–12 digit numeric PIN protected by 600,000-iteration PBKDF2-SHA256. After reaching the PIN failure limit (default 3 tries), PIN unlock is disabled for that session and your full Master Password is required. Sensitive settings always require your Master Password.</li>
+          <li><strong>Biometric / Platform Passkey (WebAuthn):</strong> Enroll Windows Hello, Touch ID, or a FIDO2 security key. BrowseGuard verifies the single-use challenge and ES256/RS256 signature inside the background service worker.</li>
+          <li><strong>Browser Origin Note:</strong> Some Windows / Chromium configurations restrict WebAuthn passkeys on <code>chrome-extension://</code> pages or when Windows Hello is not configured in OS Sign-in Options. If your browser blocks WebAuthn (`SecurityError` / `NotAllowedError`), use your Master Password or Quick PIN.</li>
+        </ul>
+      </section>
+
+      <section id="auto-lock-schedules" class="card guide-section">
+        <h2>4. Automatic Locking, Grace Period &amp; Schedules</h2>
+        <ul class="guide-list text-sm">
+          <li><strong>Startup Lock:</strong> Locks supported tabs and opens the password prompt automatically when the browser launches.</li>
+          <li><strong>Inactivity Locking:</strong> Combines <code>chrome.idle</code> (system-wide mouse/keyboard idle) and <code>chrome.alarms</code> (browser-specific inactivity) with presets from 30 seconds to 60 minutes, custom durations, or disabled.</li>
+          <li><strong>Auto-Lock Grace Period:</strong> Set a 10–30 second grace countdown in <strong>Settings &gt; General</strong>. BrowseGuard shows a <code>SOON</code> badge and cancels the pending lock if you interact with a tab before the countdown ends.</li>
+          <li><strong>OS Lock &amp; Focus Loss:</strong> Automatically lock when your OS screen locks (`Win+L`) or when all browser windows lose focus.</li>
+          <li><strong>Scheduled Locking:</strong> In <strong>Settings &gt; Schedules</strong>, configure daily/weekly hours (including overnight ranges like <code>18:00–08:00</code>) for automatic browser locking or active website protection windows.</li>
+        </ul>
+      </section>
+
+      <section id="protected-websites" class="card guide-section">
+        <h2>5. Protected Websites &amp; Category Packs</h2>
+        <p class="text-sm">
+          Guard specific sites (banking, email, cloud consoles, social media) even while your browser session is unlocked:
+        </p>
+        <ul class="guide-list text-sm">
+          <li><strong>Domain &amp; Subdomain Rules:</strong> Choose whether a rule covers subdomains (`mail.example.com` under `example.com`) or exact host only. Unrelated domains such as `notexample.com` never match.</li>
+          <li><strong>Path Prefixes &amp; Exemptions:</strong> Optionally restrict only sensitive paths (e.g., `/settings`) while exempting public paths (e.g., `/docs, /public`).</li>
+          <li><strong>Per-Site Timeout &amp; Re-Lock on Close:</strong> Override the default unlock duration per rule or enable <strong>Re-lock on tab close</strong> to immediately revoke temporary access when the last matching tab is closed.</li>
+          <li><strong>Quick Category Packs:</strong> Add curated rules for Email, Cloud &amp; Dev, Banking, Social Media, or AI Assistants in one click.</li>
+        </ul>
+      </section>
+
+      <section id="security-protection" class="card guide-section">
+        <h2>6. Brute-Force Protection &amp; Failed-Attempt Alerts</h2>
+        <ul class="guide-list text-sm">
+          <li><strong>Persistent Cooldowns:</strong> Exceeding the failed attempt limit (default 5) triggers a temporary lockout (default 30s) with optional progressive doubling (capped at 1 hour). Cooldown timestamps are saved in persistent storage so closing the popup or restarting the browser does not reset them.</li>
+          <li><strong>Failed-Attempt Alert Banner:</strong> If failed unlock attempts occurred while you were away, BrowseGuard alerts you on the Popup and Overview dashboard after your next successful unlock until you dismiss it.</li>
+        </ul>
+      </section>
+
+      <section id="logs-backups" class="card guide-section">
+        <h2>7. Activity Logs, Diagnostics &amp; Backups</h2>
+        <ul class="guide-list text-sm">
+          <li><strong>Security Activity Logs:</strong> Filter events by keyword, type, status, or date range and export to JSON or CSV. Passwords, recovery keys, and browsing history are never logged.</li>
+          <li><strong>Standard &amp; Encrypted Backups:</strong> Export non-sensitive preferences, schedules, and website rules as plain JSON or as an <strong>AES-256-GCM Encrypted Backup</strong> (`.bgenc.json`) protected by an export passphrase.</li>
+          <li><strong>System Diagnostics:</strong> View local storage usage, active `declarativeNetRequest` rule count, Incognito protection status, and run a local PBKDF2 600,000-iteration performance benchmark in <strong>Settings &gt; Overview</strong>.</li>
+        </ul>
+      </section>
+
+      <section id="recovery-limitations" class="card guide-section">
+        <h2>8. Password Recovery &amp; Known Browser Limitations</h2>
+        <ul class="guide-list text-sm">
+          <li><strong>Forgotten Password:</strong> Click <strong>Forgot password? Use recovery key</strong> on the lock screen to verify your 32-character recovery key and set a new master password. A brand-new recovery key is immediately generated and the old key is permanently invalidated.</li>
+          <li><strong>Incognito Mode:</strong> By default, Chromium disables extensions in Incognito/InPrivate windows. Enable <strong>Allow in Incognito / InPrivate</strong> on BrowseGuard's extension details page if you want protection there too.</li>
+          <li><strong>Platform Boundaries:</strong> BrowseGuard cannot prevent uninstalling/disabling the extension from `chrome://extensions`, cannot protect separate browser profiles or Guest windows, and does not encrypt browser profile files on disk. Restoring tab URLs reloads pages and does not guarantee unsaved form state.</li>
+        </ul>
+      </section>
+
+      <footer class="guide-footer text-xs muted">
+        BrowseGuard v1.1.0 &bull; Developed by <strong>Kunj M. Patel</strong> &bull; Offline-First Chromium Security Extension (MIT License)
+      </footer>
+    </main>
+  </div>
+
+  <script type="module" src="guide.js"></script>
+</body>
+</html>

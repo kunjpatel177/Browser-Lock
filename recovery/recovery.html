@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="system">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BrowseGuard — Password Recovery</title>
+  <link rel="stylesheet" href="../styles/variables.css">
+  <link rel="stylesheet" href="../styles/themes.css">
+  <link rel="stylesheet" href="../styles/common.css">
+  <link rel="stylesheet" href="../styles/components.css">
+  <link rel="stylesheet" href="recovery.css">
+</head>
+<body>
+  <main class="recovery-viewport">
+    <section class="card recovery-card">
+      <div class="flex items-center justify-between gap-3 recovery-header">
+        <div class="flex items-center gap-3">
+          <img src="../assets/images/logo.svg" alt="BrowseGuard logo" width="38" height="38">
+          <div>
+            <h1 class="recovery-title">Account Recovery</h1>
+            <p class="text-xs muted">Reset Master Password Offline</p>
+          </div>
+        </div>
+        <a href="../lock/lock.html" class="text-sm">Back to Lock Screen</a>
+      </div>
+
+      <div id="recovery-error" class="alert alert-danger hidden" role="alert"></div>
+
+      <form id="recovery-form" novalidate>
+        <p class="text-sm muted recovery-intro">
+          Enter your 32-character recovery key and choose a new master password. Once verified,
+          your old recovery key will be permanently invalidated and a new one will be generated.
+        </p>
+
+        <div class="form-group">
+          <label for="recovery-key-input" class="form-label">Recovery Key</label>
+          <input
+            id="recovery-key-input"
+            type="text"
+            class="input mono"
+            placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX"
+            autocomplete="off"
+            spellcheck="false"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="new-password" class="form-label">New Master Password</label>
+          <div class="password-wrapper">
+            <input id="new-password" type="password" class="input" placeholder="Enter new master password" autocomplete="new-password" required>
+            <button id="toggle-new-password" type="button" class="password-toggle" aria-label="Show password" aria-pressed="false">
+              <svg class="icon-eye-open" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+              <svg class="icon-eye-closed hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+                <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+                <line x1="1" y1="1" x2="23" y2="23"/>
+              </svg>
+            </button>
+          </div>
+          <div class="strength-meter">
+            <div class="strength-bars">
+              <div class="strength-bar" id="rec-bar-1"></div>
+              <div class="strength-bar" id="rec-bar-2"></div>
+              <div class="strength-bar" id="rec-bar-3"></div>
+              <div class="strength-bar" id="rec-bar-4"></div>
+            </div>
+            <div id="rec-strength-label" class="text-xs muted">Enter a password</div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="confirm-new-password" class="form-label">Confirm New Master Password</label>
+          <div class="password-wrapper">
+            <input id="confirm-new-password" type="password" class="input" placeholder="Confirm new master password" autocomplete="new-password" required>
+            <button id="toggle-confirm-password" type="button" class="password-toggle" aria-label="Show password" aria-pressed="false">
+              <svg class="icon-eye-open" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+              <svg class="icon-eye-closed hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+                <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+                <line x1="1" y1="1" x2="23" y2="23"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <button id="recover-submit-btn" type="submit" class="btn btn-primary btn-full">
+          <span id="recover-btn-text">Reset Password &amp; Unlock</span>
+          <span id="recover-spinner" class="spinner hidden" aria-hidden="true"></span>
+        </button>
+      </form>
+
+      <div id="recovery-success" class="hidden">
+        <div class="alert alert-success">
+          Master password updated and browser unlocked. Your previous recovery key is now invalid.
+        </div>
+
+        <div class="new-key-box">
+          <div class="text-xs muted">NEW RECOVERY KEY (SHOWN ONCE)</div>
+          <code id="new-recovery-key-display" class="new-key-code">----</code>
+          <div class="flex gap-2 justify-center">
+            <button id="btn-copy-new-key" type="button" class="btn btn-secondary btn-sm">Copy Key</button>
+            <button id="btn-download-new-key" type="button" class="btn btn-secondary btn-sm">Download .txt</button>
+          </div>
+        </div>
+
+        <label class="ack-row">
+          <input id="ack-new-key" type="checkbox">
+          <span>I have saved my new recovery key securely.</span>
+        </label>
+
+        <button id="btn-finish-recovery" type="button" class="btn btn-primary btn-full" disabled>
+          Continue to Settings Dashboard
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="recovery.js"></script>
+</body>
+</html>

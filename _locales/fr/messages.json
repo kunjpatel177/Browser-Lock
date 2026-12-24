@@ -1,0 +1,26 @@
+{
+  "extName": {
+    "message": "BrowseGuard"
+  },
+  "extDescription": {
+    "message": "Verrouillage hors ligne du navigateur, verrouillage automatique et protection de sites web via Web Crypto API."
+  },
+  "cmdLockBrowser": {
+    "message": "Verrouiller immédiatement le navigateur avec BrowseGuard"
+  },
+  "cmdPanicLock": {
+    "message": "Verrouillage d'urgence : révoquer les accès temporaires et verrouiller"
+  },
+  "statusLocked": {
+    "message": "Verrouillé"
+  },
+  "statusUnlocked": {
+    "message": "Déverrouillé"
+  },
+  "statusCooldown": {
+    "message": "Temporisation"
+  },
+  "statusSetupRequired": {
+    "message": "Configuration requise"
+  }
+}

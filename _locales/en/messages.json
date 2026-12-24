@@ -1,0 +1,30 @@
+{
+  "extName": {
+    "message": "BrowseGuard",
+    "description": "Extension name"
+  },
+  "extDescription": {
+    "message": "Offline-first browser lock, automatic session locking, and website-specific protection using Web Crypto API.",
+    "description": "Extension description"
+  },
+  "cmdLockBrowser": {
+    "message": "Lock the browser immediately with BrowseGuard",
+    "description": "Command description for locking browser"
+  },
+  "cmdPanicLock": {
+    "message": "Panic Lock: revoke temporary access and lock immediately",
+    "description": "Command description for panic lock"
+  },
+  "statusLocked": {
+    "message": "Locked"
+  },
+  "statusUnlocked": {
+    "message": "Unlocked"
+  },
+  "statusCooldown": {
+    "message": "Cooldown"
+  },
+  "statusSetupRequired": {
+    "message": "Setup Required"
+  }
+}

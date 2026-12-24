@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="system">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BrowseGuard — First-Time Setup</title>
+  <link rel="stylesheet" href="../styles/variables.css">
+  <link rel="stylesheet" href="../styles/themes.css">
+  <link rel="stylesheet" href="../styles/common.css">
+  <link rel="stylesheet" href="../styles/components.css">
+  <link rel="stylesheet" href="setup.css">
+</head>
+<body>
+  <main class="setup-viewport">
+    <div class="setup-container card">
+      <header class="setup-header">
+        <div class="flex items-center gap-3">
+          <img src="../assets/images/logo.svg" alt="BrowseGuard logo" width="40" height="40">
+          <div>
+            <h1 class="setup-brand">BrowseGuard Setup</h1>
+            <p class="text-xs muted">Offline Master Password &amp; Session Protection &bull; By Kunj M. Patel</p>
+          </div>
+        </div>
+        <div id="step-indicator" class="badge badge-info">Step 1 of 5</div>
+      </header>
+
+      <div class="stepper" aria-hidden="true">
+        <div class="step-dot active" data-step="1"></div>
+        <div class="step-dot" data-step="2"></div>
+        <div class="step-dot" data-step="3"></div>
+        <div class="step-dot" data-step="4"></div>
+        <div class="step-dot" data-step="5"></div>
+      </div>
+
+      <div id="setup-error" class="alert alert-danger hidden" role="alert"></div>
+
+      <!-- Step 1: Welcome -->
+      <section id="step-1" class="setup-step">
+        <h2 class="step-title">Welcome to BrowseGuard</h2>
+        <p class="step-desc">
+          BrowseGuard protects your browser session and sensitive websites completely offline using
+          Web Crypto PBKDF2-SHA256 key derivation. No passwords or browsing data ever leave your device.
+        </p>
+
+        <div class="feature-grid">
+          <div class="feature-item">
+            <strong>Master Password Lock</strong>
+            <p class="text-xs muted">Lock all supported tabs across every window manually, on startup, or automatically.</p>
+          </div>
+          <div class="feature-item">
+            <strong>Website Rules</strong>
+            <p class="text-xs muted">Require password verification before accessing specific sensitive domains.</p>
+          </div>
+          <div class="feature-item">
+            <strong>Offline Recovery Key</strong>
+            <p class="text-xs muted">Reset a forgotten password locally using a one-time 160-bit recovery key.</p>
+          </div>
+          <div class="feature-item">
+            <strong>Brute-Force Protection</strong>
+            <p class="text-xs muted">Persistent cooldown lockouts and local security activity auditing.</p>
+          </div>
+        </div>
+
+        <div class="step-actions step-actions-end">
+          <button id="btn-step1-next" type="button" class="btn btn-primary">Get Started</button>
+        </div>
+      </section>
+
+      <!-- Step 2: Master Password -->
+      <section id="step-2" class="setup-step hidden">
+        <h2 class="step-title">Create Master Password</h2>
+        <p class="step-desc">
+          Choose a strong master password. It is never stored in plaintext—only a salted 600,000-iteration PBKDF2-SHA256 verification hash is saved.
+        </p>
+
+        <div class="form-group">
+          <label for="setup-password" class="form-label">Master Password</label>
+          <div class="password-wrapper">
+            <input id="setup-password" type="password" class="input" placeholder="Create a strong password" autocomplete="new-password">
+            <button id="toggle-setup-password" type="button" class="password-toggle" aria-label="Show password" aria-pressed="false">
+              <svg class="icon-eye-open" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+              <svg class="icon-eye-closed hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+                <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+                <line x1="1" y1="1" x2="23" y2="23"/>
+              </svg>
+            </button>
+          </div>
+          <div class="strength-meter">
+            <div class="strength-bars">
+              <div class="strength-bar" id="bar-1"></div>
+              <div class="strength-bar" id="bar-2"></div>
+              <div class="strength-bar" id="bar-3"></div>
+              <div class="strength-bar" id="bar-4"></div>
+            </div>
+            <div id="strength-label" class="text-xs muted">Enter a password</div>
+            <ul class="strength-checks">
+              <li id="chk-len">At least 8 characters (12+ recommended)</li>
+              <li id="chk-upper">Uppercase letter (A–Z)</li>
+              <li id="chk-lower">Lowercase letter (a–z)</li>
+              <li id="chk-digit">Number (0–9)</li>
+              <li id="chk-symbol">Symbol (!@#$...)</li>
+              <li id="chk-common">Not a common password</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="setup-confirm" class="form-label">Confirm Master Password</label>
+          <div class="password-wrapper">
+            <input id="setup-confirm" type="password" class="input" placeholder="Re-enter master password" autocomplete="new-password">
+            <button id="toggle-setup-confirm" type="button" class="password-toggle" aria-label="Show password" aria-pressed="false">
+              <svg class="icon-eye-open" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+              <svg class="icon-eye-closed hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+                <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+                <line x1="1" y1="1" x2="23" y2="23"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="step-actions">
+          <button id="btn-step2-back" type="button" class="btn btn-secondary">Back</button>
+          <button id="btn-step2-next" type="button" class="btn btn-primary">Continue</button>
+        </div>
+      </section>
+
+      <!-- Step 3: Initial Preferences & Limitations -->
+      <section id="step-3" class="setup-step hidden">
+        <h2 class="step-title">Initial Security Preferences</h2>
+        <p class="step-desc">Configure how BrowseGuard locks your browser. You can change these anytime in Settings.</p>
+
+        <div class="pref-list">
+          <label class="pref-row">
+            <div>
+              <div class="form-label">Lock Browser on Startup</div>
+              <div class="form-help">Require master password when the browser opens.</div>
+            </div>
+            <span class="switch">
+              <input id="pref-startup" type="checkbox" checked>
+              <span class="switch-slider"></span>
+            </span>
+          </label>
+
+          <label class="pref-row">
+            <div>
+              <div class="form-label">Automatic Inactivity Lock</div>
+              <div class="form-help">Lock automatically after a period of inactivity.</div>
+            </div>
+            <span class="switch">
+              <input id="pref-autolock" type="checkbox" checked>
+              <span class="switch-slider"></span>
+            </span>
+          </label>
+
+          <div class="pref-row">
+            <div>
+              <label for="pref-timeout" class="form-label">Inactivity Timeout</label>
+              <div class="form-help">Duration before idle locking triggers.</div>
+            </div>
+            <select id="pref-timeout" class="select select-inline">
+              <option value="0.5">30 seconds</option>
+              <option value="1">1 minute</option>
+              <option value="2">2 minutes</option>
+              <option value="5" selected>5 minutes</option>
+              <option value="10">10 minutes</option>
+              <option value="15">15 minutes</option>
+              <option value="30">30 minutes</option>
+              <option value="60">60 minutes</option>
+              <option value="0">Disabled</option>
+            </select>
+          </div>
+
+          <label class="pref-row">
+            <div>
+              <div class="form-label">Lock on OS Screen Lock</div>
+              <div class="form-help">Lock browser when your operating system locks.</div>
+            </div>
+            <span class="switch">
+              <input id="pref-oslock" type="checkbox" checked>
+              <span class="switch-slider"></span>
+            </span>
+          </label>
+
+          <label class="pref-row">
+            <div>
+              <div class="form-label">Restore Tabs After Unlock</div>
+              <div class="form-help">Reopen preserved tab URLs after unlocking (unsaved form state may not persist).</div>
+            </div>
+            <span class="switch">
+              <input id="pref-restore" type="checkbox" checked>
+              <span class="switch-slider"></span>
+            </span>
+          </label>
+        </div>
+
+        <div class="alert alert-warning limitations-box">
+          <div>
+            <strong>Important Browser Extension Limitations</strong>
+            <ul class="limits-list">
+              <li>BrowseGuard cannot prevent disabling/uninstallation via browser extension settings, guest mode, other browser profiles, or incognito mode unless explicitly enabled.</li>
+              <li>It does not encrypt browser profile files, cookies, saved passwords, or browsing history.</li>
+              <li>Restricted pages (such as <code>chrome://</code>, <code>brave://</code>, <code>edge://</code>) cannot be intercepted, and restoring tab URLs does not guarantee unsaved form data is preserved.</li>
+            </ul>
+          </div>
+        </div>
+
+        <label class="ack-checkbox">
+          <input id="ack-limitations" type="checkbox">
+          <span>I understand these Chromium extension limitations and want to create my master password.</span>
+        </label>
+
+        <div class="step-actions">
+          <button id="btn-step3-back" type="button" class="btn btn-secondary">Back</button>
+          <button id="btn-step3-submit" type="button" class="btn btn-primary">
+            <span id="submit-text">Save &amp; Generate Recovery Key</span>
+            <span id="submit-spinner" class="spinner hidden" aria-hidden="true"></span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Step 4: Recovery Key -->
+      <section id="step-4" class="setup-step hidden">
+        <h2 class="step-title">Save Your Recovery Key</h2>
+        <p class="step-desc">
+          This recovery key is shown <strong>only once</strong>. If you forget your master password, this is the only way to reset it offline.
+        </p>
+
+        <div class="recovery-key-box">
+          <code id="generated-recovery-key" class="recovery-key-code">----</code>
+          <div class="recovery-actions">
+            <button id="btn-copy-key" type="button" class="btn btn-secondary btn-sm">Copy Key</button>
+            <button id="btn-download-key" type="button" class="btn btn-secondary btn-sm">Download .txt</button>
+          </div>
+        </div>
+
+        <label class="ack-checkbox">
+          <input id="ack-recovery" type="checkbox">
+          <span>I have securely saved my recovery key in a safe offline location.</span>
+        </label>
+
+        <div class="step-actions step-actions-end">
+          <button id="btn-step4-next" type="button" class="btn btn-primary" disabled>Finish Setup</button>
+        </div>
+      </section>
+
+      <!-- Step 5: Complete -->
+      <section id="step-5" class="setup-step hidden">
+        <div class="complete-hero">
+          <span class="badge badge-success">Setup Complete</span>
+          <h2 class="step-title">BrowseGuard is Active</h2>
+          <p class="step-desc">
+            Your master password and recovery key have been configured securely. Your browser session is currently unlocked.
+          </p>
+        </div>
+
+        <div class="step-actions step-actions-center">
+          <button id="btn-open-settings" type="button" class="btn btn-primary">Open Settings Dashboard</button>
+          <button id="btn-open-guide-setup" type="button" class="btn btn-secondary">Read User Guide</button>
+          <button id="btn-close-setup" type="button" class="btn btn-secondary">Close Setup Tab</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script type="module" src="setup.js"></script>
+</body>
+</html>
