@@ -38,7 +38,7 @@
 
 .btn-primary {
   background-color: var(--accent-primary);
-  color: #ffffff;
+  color: var(--accent-contrast, #ffffff);
 }
 
 .btn-primary:hover:not(:disabled) {

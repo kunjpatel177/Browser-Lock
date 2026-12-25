@@ -28,6 +28,17 @@ import {
 
 const PRESET_VALUES = new Set([0.5, 1, 2, 5, 10, 15, 30, 60, 0]);
 const DAY_LABELS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const ACCENT_PALETTE = [
+  { id: "blue", label: "Security Blue", hex: "#0f62fe" },
+  { id: "indigo", label: "Executive Indigo", hex: "#4f46e5" },
+  { id: "teal", label: "Cyber Teal", hex: "#0d9488" },
+  { id: "emerald", label: "Emerald Green", hex: "#059669" },
+  { id: "cyan", label: "Arctic Cyan", hex: "#0284c7" },
+  { id: "violet", label: "Royal Violet", hex: "#7c3aed" },
+  { id: "amber", label: "Sovereign Gold", hex: "#b45309" },
+  { id: "crimson", label: "Guard Crimson", hex: "#be123c" },
+  { id: "slate", label: "Graphite Slate", hex: "#475569" },
+];
 const SECTION_ORDER = [
   "overview",
   "general",
@@ -150,6 +161,7 @@ const els = {
 
   appTheme: document.getElementById("app-theme"),
   appAccent: document.getElementById("app-accent"),
+  accentSwatches: document.getElementById("accent-swatches"),
   appAnimations: document.getElementById("app-animations"),
   appStealth: document.getElementById("app-stealth"),
   appGreeting: document.getElementById("app-greeting"),
@@ -818,9 +830,39 @@ function openEditSitePrompt(site) {
   });
 }
 
+async function updateAccentColor(accentColor) {
+  const res = await sendMessage(MESSAGE_TYPES.UPDATE_APPEARANCE_SETTINGS, {
+    accentColor,
+  });
+  if (res.ok) {
+    applyAppearance(res.data);
+    renderAccentSwatches(res.data.accentColor);
+    els.appAccent.value = res.data.accentColor;
+    showToast("Accent color updated.", "success");
+  }
+}
+
+function renderAccentSwatches(activeAccent) {
+  els.accentSwatches.textContent = "";
+  for (const item of ACCENT_PALETTE) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `accent-swatch${item.id === activeAccent ? " active" : ""}`;
+    btn.style.backgroundColor = item.hex;
+    btn.title = item.label;
+    btn.setAttribute("aria-label", item.label);
+    btn.setAttribute("role", "radio");
+    btn.setAttribute("aria-checked", String(item.id === activeAccent));
+    btn.addEventListener("click", () => updateAccentColor(item.id));
+    els.accentSwatches.appendChild(btn);
+  }
+}
+
 function renderAppearance(data) {
+  const activeAccent = data.appearance.accentColor || "blue";
   els.appTheme.value = data.appearance.theme || "system";
-  els.appAccent.value = data.appearance.accentColor || "blue";
+  els.appAccent.value = activeAccent;
+  renderAccentSwatches(activeAccent);
   els.appAnimations.checked = data.appearance.animationsEnabled !== false;
   els.appStealth.checked = Boolean(data.appearance.stealthMode);
   els.appGreeting.value = data.appearance.lockGreeting || "";
@@ -1535,13 +1577,7 @@ els.appTheme.addEventListener("change", async () => {
 });
 
 els.appAccent.addEventListener("change", async () => {
-  const res = await sendMessage(MESSAGE_TYPES.UPDATE_APPEARANCE_SETTINGS, {
-    accentColor: els.appAccent.value,
-  });
-  if (res.ok) {
-    applyAppearance(res.data);
-    showToast("Accent color updated.", "success");
-  }
+  await updateAccentColor(els.appAccent.value);
 });
 
 els.appAnimations.addEventListener("change", async () => {

@@ -67,8 +67,13 @@ export const THEMES = Object.freeze({
 
 export const ACCENT_COLORS = Object.freeze({
   BLUE: 'blue',
+  INDIGO: 'indigo',
+  TEAL: 'teal',
   EMERALD: 'emerald',
+  CYAN: 'cyan',
   VIOLET: 'violet',
+  AMBER: 'amber',
+  CRIMSON: 'crimson',
   SLATE: 'slate'
 });
 
