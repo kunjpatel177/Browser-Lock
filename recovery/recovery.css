@@ -4,12 +4,15 @@
   align-items: center;
   justify-content: center;
   padding: var(--space-6);
+  background: radial-gradient(circle at top, var(--accent-primary-soft), transparent 58%), var(--bg-app);
 }
 
 .recovery-card {
   width: 100%;
   max-width: 520px;
   padding: var(--space-8);
+  border-radius: 18px;
+  border-top: 3px solid var(--accent-primary);
   box-shadow: var(--shadow-lg);
 }
 

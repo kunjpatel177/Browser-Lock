@@ -419,10 +419,17 @@ export function validateAppearanceSettings(input) {
   }
 
   if ('accentColor' in input) {
-    if (!Object.values(ACCENT_COLORS).includes(input.accentColor)) {
+    if (input.accentColor !== 'custom' && !Object.values(ACCENT_COLORS).includes(input.accentColor)) {
       return { valid: false, error: 'Invalid accent color selection.' };
     }
     result.accentColor = input.accentColor;
+  }
+
+  if ('customAccentHex' in input) {
+    if (typeof input.customAccentHex !== 'string' || !/^#[0-9a-fA-F]{6}$/.test(input.customAccentHex.trim())) {
+      return { valid: false, error: 'Custom accent color must be a 6-digit hex value (e.g., #0f62fe).' };
+    }
+    result.customAccentHex = input.customAccentHex.trim().toLowerCase();
   }
 
   if ('stealthMode' in input) {

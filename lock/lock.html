@@ -12,6 +12,22 @@
 </head>
 <body>
   <main class="lock-viewport">
+    <div class="vp-corner vp-tl" aria-hidden="true"></div>
+    <div class="vp-corner vp-tr" aria-hidden="true"></div>
+    <div class="vp-corner vp-bl" aria-hidden="true"></div>
+    <div class="vp-corner vp-br" aria-hidden="true"></div>
+
+    <header class="vp-topbar">
+      <div class="vp-brand-pill">
+        <span class="vp-status-dot" aria-hidden="true"></span>
+        <span id="vp-brand-label">BrowseGuard Security</span>
+      </div>
+      <div class="vp-chips">
+        <span class="vp-chip">PBKDF2-SHA256 &bull; 600k</span>
+        <span class="vp-chip">Offline Vault</span>
+      </div>
+    </header>
+
     <section class="card lock-card" aria-labelledby="lock-heading">
       <div id="preview-banner" class="alert alert-info hidden preview-banner">
         Preview mode only — browser is not locked.
@@ -19,7 +35,29 @@
 
       <div id="lock-brand-row" class="lock-brand">
         <img id="lock-logo-img" src="../assets/images/logo.svg" alt="BrowseGuard logo" width="52" height="52">
-        <span class="badge badge-danger" id="lock-badge">Browser Locked</span>
+        <div class="lock-brand-controls">
+          <button
+            id="lock-theme-toggle"
+            type="button"
+            class="lock-theme-btn"
+            aria-label="Toggle light and dark mode"
+            aria-pressed="false"
+            title="Toggle Light / Dark Mode"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2"/>
+              <path d="M12 20v2"/>
+              <path d="m4.93 4.93 1.41 1.41"/>
+              <path d="m17.66 17.66 1.41 1.41"/>
+              <path d="M2 12h2"/>
+              <path d="M20 12h2"/>
+              <path d="m6.34 17.66-1.41 1.41"/>
+              <path d="m19.07 4.93-1.41 1.41"/>
+            </svg>
+          </button>
+          <span class="badge badge-danger" id="lock-badge">Browser Locked</span>
+        </div>
       </div>
 
       <h1 id="lock-heading" class="lock-title">Browser Access Locked</h1>
@@ -128,6 +166,14 @@
         Restoring tab URLs reloads pages after unlock and does not guarantee restoration of unsaved form inputs or page state.
       </p>
     </section>
+
+    <footer class="vp-bottombar">
+      <span id="vp-credit" class="text-xs muted">BrowseGuard v1.1.0 &bull; By Kunj M. Patel</span>
+      <div class="vp-chips">
+        <span class="vp-chip">Zero Network Access</span>
+        <span class="vp-chip">Press Enter to Unlock</span>
+      </div>
+    </footer>
   </main>
 
   <script type="module" src="lock.js"></script>

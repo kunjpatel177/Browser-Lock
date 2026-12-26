@@ -19,9 +19,12 @@ const mode =
         : 'browser';
 
 const els = {
+  vpBrandLabel: document.getElementById('vp-brand-label'),
+  vpCredit: document.getElementById('vp-credit'),
   previewBanner: document.getElementById('preview-banner'),
   brandRow: document.getElementById('lock-brand-row'),
   logoImg: document.getElementById('lock-logo-img'),
+  themeToggleBtn: document.getElementById('lock-theme-toggle'),
   badge: document.getElementById('lock-badge'),
   heading: document.getElementById('lock-heading'),
   subtitle: document.getElementById('lock-subtitle'),
@@ -188,12 +191,44 @@ function startCooldownCountdown(cooldownUntil) {
   }
 }
 
+let latestAppearance = {};
+let themeUpdateSeq = 0;
+
+function resolveVisualTheme(appearance) {
+  const theme = appearance?.theme || document.documentElement.getAttribute('data-theme') || 'system';
+  if (theme === 'dark' || theme === 'high-contrast') return 'dark';
+  if (theme === 'light') return 'light';
+  if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  return 'light';
+}
+
+function syncThemeToggleUi(appearance) {
+  if (!els.themeToggleBtn) return;
+  const isDark = resolveVisualTheme(appearance) === 'dark';
+  els.themeToggleBtn.setAttribute('aria-pressed', String(isDark));
+  const label = isDark ? 'Switch to light mode' : 'Switch to dark mode';
+  els.themeToggleBtn.setAttribute('aria-label', label);
+  els.themeToggleBtn.title = label;
+}
+
 function applyCustomAppearance(appearance) {
+  latestAppearance = appearance && typeof appearance === 'object' ? { ...appearance } : {};
+  syncThemeToggleUi(latestAppearance);
   const stealth = Boolean(appearance?.stealthMode);
   els.logoImg.classList.toggle('hidden', stealth);
   els.privacyNote.classList.toggle('hidden', stealth);
+  if (els.vpBrandLabel) {
+    els.vpBrandLabel.textContent = stealth ? 'Protected Session' : 'BrowseGuard Security';
+  }
+  if (els.vpCredit) {
+    els.vpCredit.textContent = stealth ? 'Local Session Guard' : 'BrowseGuard v1.1.0 • By Kunj M. Patel';
+  }
   if (stealth) {
     document.title = 'Session Locked';
+  } else {
+    document.title = 'BrowseGuard — Locked';
   }
   const greeting = typeof appearance?.lockGreeting === 'string' ? appearance.lockGreeting.trim() : '';
   if (greeting) {
@@ -470,6 +505,37 @@ els.openSettingsBtn.addEventListener('click', () => {
   window.location.href = getExtensionUrl(EXTENSION_PAGES.SETTINGS);
 });
 
+if (els.themeToggleBtn) {
+  els.themeToggleBtn.addEventListener('click', async () => {
+    const previousAppearance = { ...latestAppearance };
+    const previousEffective = resolveVisualTheme(previousAppearance);
+    const nextTheme = previousEffective === 'dark' ? 'light' : 'dark';
+    const optimistic = { ...previousAppearance, theme: nextTheme };
+
+    const seq = ++themeUpdateSeq;
+    latestAppearance = optimistic;
+    applyAppearance(optimistic);
+    syncThemeToggleUi(optimistic);
+
+    const res = await sendMessage(MESSAGE_TYPES.UPDATE_APPEARANCE_SETTINGS, { theme: nextTheme });
+    if (seq !== themeUpdateSeq) return;
+
+    if (!res.ok) {
+      latestAppearance = previousAppearance;
+      applyAppearance(previousAppearance);
+      syncThemeToggleUi(previousAppearance);
+      showError(res.error?.message || 'Failed to update theme.');
+      return;
+    }
+
+    if (res.data && typeof res.data === 'object') {
+      latestAppearance = res.data;
+      applyAppearance(res.data);
+      applyCustomAppearance(res.data);
+    }
+  });
+}
+
 bindPasswordToggle(els.passwordInput, els.togglePassword);
 watchAppearanceChanges((appearance) => applyCustomAppearance(appearance));
 
@@ -484,8 +550,13 @@ if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.onChanged)
         'singleLockedTabs' in changes;
       if (!relevant) return;
     }
-    if (area === 'local' && !('securityState' in changes || 'security' in changes || 'appearance' in changes || 'auth' in changes)) {
-      return;
+    if (area === 'local') {
+      if ('appearance' in changes && !('securityState' in changes || 'security' in changes || 'auth' in changes)) {
+        return;
+      }
+      if (!('securityState' in changes || 'security' in changes || 'appearance' in changes || 'auth' in changes)) {
+        return;
+      }
     }
     loadStatus();
   });

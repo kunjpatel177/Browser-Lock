@@ -4,6 +4,7 @@
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-sm);
   padding: var(--space-5);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .btn {
@@ -11,15 +12,23 @@
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  padding: 9px 16px;
+  padding: 10px 16px;
   font-size: var(--text-sm);
   font-weight: 600;
   line-height: 1.25;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   border: 1px solid transparent;
   cursor: pointer;
-  transition: background-color var(--transition-fast), border-color var(--transition-fast), opacity var(--transition-fast);
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast), opacity var(--transition-fast);
   user-select: none;
+}
+
+.btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(0);
 }
 
 .btn:disabled {
@@ -28,8 +37,9 @@
 }
 
 .btn-sm {
-  padding: 6px 11px;
+  padding: 6px 12px;
   font-size: var(--text-xs);
+  border-radius: var(--radius-sm);
 }
 
 .btn-full {
@@ -39,10 +49,12 @@
 .btn-primary {
   background-color: var(--accent-primary);
   color: var(--accent-contrast, #ffffff);
+  box-shadow: 0 2px 8px var(--accent-primary-soft);
 }
 
 .btn-primary:hover:not(:disabled) {
   background-color: var(--accent-primary-hover);
+  box-shadow: 0 4px 14px var(--accent-primary-soft);
 }
 
 .btn-secondary {
@@ -126,13 +138,13 @@
 .input,
 .select {
   width: 100%;
-  padding: 9px 12px;
+  padding: 10px 13px;
   font-size: var(--text-sm);
   background-color: var(--bg-input);
   border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   color: var(--text-primary);
-  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast);
 }
 
 .input:focus,
@@ -443,6 +455,14 @@
   letter-spacing: 0.04em;
   color: var(--text-muted);
   font-weight: 700;
+}
+
+.table tbody tr {
+  transition: background-color var(--transition-fast);
+}
+
+.table tbody tr:hover {
+  background-color: var(--bg-hover);
 }
 
 .table tr:last-child td {

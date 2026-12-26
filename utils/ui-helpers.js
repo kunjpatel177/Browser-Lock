@@ -1,8 +1,30 @@
 import { ACCENT_COLORS, THEMES } from './constants.js';
 import { evaluatePasswordStrength } from './validators.js';
 
+function hexToRgb(hex) {
+  const clean = hex.replace('#', '');
+  return {
+    r: parseInt(clean.slice(0, 2), 16),
+    g: parseInt(clean.slice(2, 4), 16),
+    b: parseInt(clean.slice(4, 6), 16)
+  };
+}
+
+function rgbToHex(r, g, b) {
+  const clamp = (n) => Math.max(0, Math.min(255, Math.round(n)));
+  return `#${[clamp(r), clamp(g), clamp(b)].map((v) => v.toString(16).padStart(2, '0')).join('')}`;
+}
+
+function computeRelativeLuminance({ r, g, b }) {
+  const toLinear = (c) => {
+    const s = c / 255;
+    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+  };
+  return 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
+}
+
 /**
- * Applies theme, accent color, and animation preferences to the document root.
+ * Applies theme, accent color (preset or custom hex), and animation preferences.
  */
 export function applyAppearance(appearance = {}) {
   const root = document.documentElement;
@@ -11,13 +33,58 @@ export function applyAppearance(appearance = {}) {
     : THEMES.SYSTEM;
   root.setAttribute('data-theme', theme);
 
-  const accent = Object.values(ACCENT_COLORS).includes(appearance.accentColor)
-    ? appearance.accentColor
-    : ACCENT_COLORS.BLUE;
-  root.setAttribute('data-accent', accent);
+  const isCustomAccent =
+    appearance.accentColor === 'custom' &&
+    typeof appearance.customAccentHex === 'string' &&
+    /^#[0-9a-fA-F]{6}$/.test(appearance.customAccentHex.trim());
+
+  if (isCustomAccent) {
+    const hex = appearance.customAccentHex.trim().toLowerCase();
+    const rgb = hexToRgb(hex);
+    const luminance = computeRelativeLuminance(rgb);
+    const hoverHex =
+      luminance <= 0.06
+        ? rgbToHex(rgb.r + 28, rgb.g + 28, rgb.b + 28)
+        : rgbToHex(rgb.r * 0.84, rgb.g * 0.84, rgb.b * 0.84);
+    const contrast = luminance > 0.34 ? '#0f172a' : '#ffffff';
+
+    root.setAttribute('data-accent', 'custom');
+    root.style.setProperty('--accent-primary', hex);
+    root.style.setProperty('--accent-primary-hover', hoverHex);
+    root.style.setProperty('--accent-primary-soft', `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.16)`);
+    root.style.setProperty('--accent-border', `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.42)`);
+    root.style.setProperty('--accent-contrast', contrast);
+  } else {
+    const accent = Object.values(ACCENT_COLORS).includes(appearance.accentColor)
+      ? appearance.accentColor
+      : ACCENT_COLORS.BLUE;
+    root.setAttribute('data-accent', accent);
+    root.style.removeProperty('--accent-primary');
+    root.style.removeProperty('--accent-primary-hover');
+    root.style.removeProperty('--accent-primary-soft');
+    root.style.removeProperty('--accent-border');
+    root.style.removeProperty('--accent-contrast');
+  }
 
   const animations = appearance.animationsEnabled !== false;
   root.setAttribute('data-animations', String(animations));
+}
+
+// Immediately apply persisted appearance before background IPC completes
+if (
+  typeof document !== 'undefined' &&
+  typeof chrome !== 'undefined' &&
+  chrome.storage &&
+  chrome.storage.local &&
+  typeof chrome.storage.local.get === 'function'
+) {
+  Promise.resolve(chrome.storage.local.get(['appearance']))
+    .then((data) => {
+      if (data && data.appearance) {
+        applyAppearance(data.appearance);
+      }
+    })
+    .catch(() => {});
 }
 
 /**

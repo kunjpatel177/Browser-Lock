@@ -564,20 +564,37 @@
           <div class="setting-row">
             <div>
               <label for="app-accent" class="form-label">Accent Color</label>
-              <div class="form-help">Primary button and highlight palette across all BrowseGuard pages.</div>
+              <div class="form-help">Choose a curated preset or pick any custom color across all BrowseGuard pages.</div>
               <div id="accent-swatches" class="accent-swatches" role="radiogroup" aria-label="Accent color swatches"></div>
             </div>
-            <select id="app-accent" class="select select-auto">
-              <option value="blue">Security Blue</option>
-              <option value="indigo">Executive Indigo</option>
-              <option value="teal">Cyber Teal</option>
-              <option value="emerald">Emerald Green</option>
-              <option value="cyan">Arctic Cyan</option>
-              <option value="violet">Royal Violet</option>
-              <option value="amber">Sovereign Gold</option>
-              <option value="crimson">Guard Crimson</option>
-              <option value="slate">Graphite Slate</option>
-            </select>
+            <div class="accent-controls">
+              <select id="app-accent" class="select select-auto">
+                <option value="blue">Security Blue</option>
+                <option value="cobalt">Deep Cobalt</option>
+                <option value="sapphire">Nordic Sapphire</option>
+                <option value="indigo">Executive Indigo</option>
+                <option value="teal">Cyber Teal</option>
+                <option value="emerald">Emerald Green</option>
+                <option value="mint">Jade Mint</option>
+                <option value="forest">Sentinel Pine</option>
+                <option value="cyan">Arctic Cyan</option>
+                <option value="violet">Royal Violet</option>
+                <option value="purple">Obsidian Purple</option>
+                <option value="fuchsia">Neon Orchid</option>
+                <option value="rose">Velour Rose</option>
+                <option value="crimson">Guard Crimson</option>
+                <option value="coral">Signal Terracotta</option>
+                <option value="amber">Sovereign Gold</option>
+                <option value="bronze">Titanium Bronze</option>
+                <option value="slate">Graphite Slate</option>
+                <option value="charcoal">Carbon Steel</option>
+                <option value="custom">Custom Color</option>
+              </select>
+              <div class="custom-color-row">
+                <input id="app-accent-picker" type="color" class="color-picker-input" value="#0f62fe" aria-label="Custom accent color picker" title="Pick custom accent color">
+                <input id="app-accent-hex" type="text" class="input mono color-hex-input" maxlength="7" value="#0f62fe" placeholder="#0f62fe" spellcheck="false" aria-label="Custom accent hex code">
+              </div>
+            </div>
           </div>
 
           <label class="setting-row">

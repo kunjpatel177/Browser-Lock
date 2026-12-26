@@ -4,6 +4,7 @@ import {
   importEncryptedSettings,
   importNonSensitiveSettings,
   resetSettingsToDefaults,
+  updateAppearanceSettings,
   updateSecuritySettings
 } from '../services/settings.service.js';
 import {
@@ -125,6 +126,32 @@ export function runStorageTests() {
         () => importEncryptedSettings(encrypted, 'WrongSecret#99'),
         'Incorrect backup passphrase'
       );
+    }],
+
+    ['validates and persists custom hex accent color across backups', async () => {
+      createMockChrome();
+      await ensureInitializedAndMigrate();
+
+      const updated = await updateAppearanceSettings({
+        accentColor: 'custom',
+        customAccentHex: '#10B981'
+      });
+      assertEqual(updated.accentColor, 'custom');
+      assertEqual(updated.customAccentHex, '#10b981');
+
+      await assertRejects(
+        () => updateAppearanceSettings({ accentColor: 'custom', customAccentHex: 'not-a-hex' }),
+        '6-digit hex value'
+      );
+
+      const exported = await exportNonSensitiveSettings();
+      assertEqual(exported.appearance.accentColor, 'custom');
+      assertEqual(exported.appearance.customAccentHex, '#10b981');
+
+      await resetSettingsToDefaults();
+      const imported = await importNonSensitiveSettings(exported);
+      assertEqual(imported.appearance.accentColor, 'custom');
+      assertEqual(imported.appearance.customAccentHex, '#10b981');
     }]
   ]);
 }

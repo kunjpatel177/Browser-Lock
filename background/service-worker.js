@@ -405,9 +405,8 @@ async function handleRuntimeMessage(message, sender) {
     }
 
     case MESSAGE_TYPES.UPDATE_APPEARANCE_SETTINGS: {
-      const snapshot = await getAuthSnapshot();
       const updated = await updateAppearanceSettings(payload);
-      if (snapshot.setupCompleted) {
+      if ('theme' in payload || 'stealthMode' in payload) {
         await logActivity({
           eventType: ACTIVITY_EVENT_TYPES.SETTINGS_CHANGED,
           status: ACTIVITY_STATUS.INFO,

@@ -30,14 +30,24 @@ const PRESET_VALUES = new Set([0.5, 1, 2, 5, 10, 15, 30, 60, 0]);
 const DAY_LABELS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const ACCENT_PALETTE = [
   { id: "blue", label: "Security Blue", hex: "#0f62fe" },
+  { id: "cobalt", label: "Deep Cobalt", hex: "#1d4ed8" },
+  { id: "sapphire", label: "Nordic Sapphire", hex: "#0369a1" },
   { id: "indigo", label: "Executive Indigo", hex: "#4f46e5" },
   { id: "teal", label: "Cyber Teal", hex: "#0d9488" },
   { id: "emerald", label: "Emerald Green", hex: "#059669" },
+  { id: "mint", label: "Jade Mint", hex: "#047857" },
+  { id: "forest", label: "Sentinel Pine", hex: "#15803d" },
   { id: "cyan", label: "Arctic Cyan", hex: "#0284c7" },
   { id: "violet", label: "Royal Violet", hex: "#7c3aed" },
-  { id: "amber", label: "Sovereign Gold", hex: "#b45309" },
+  { id: "purple", label: "Obsidian Purple", hex: "#6d28d9" },
+  { id: "fuchsia", label: "Neon Orchid", hex: "#a21caf" },
+  { id: "rose", label: "Velour Rose", hex: "#e11d48" },
   { id: "crimson", label: "Guard Crimson", hex: "#be123c" },
+  { id: "coral", label: "Signal Terracotta", hex: "#c2410c" },
+  { id: "amber", label: "Sovereign Gold", hex: "#b45309" },
+  { id: "bronze", label: "Titanium Bronze", hex: "#78350f" },
   { id: "slate", label: "Graphite Slate", hex: "#475569" },
+  { id: "charcoal", label: "Carbon Steel", hex: "#334155" },
 ];
 const SECTION_ORDER = [
   "overview",
@@ -161,6 +171,8 @@ const els = {
 
   appTheme: document.getElementById("app-theme"),
   appAccent: document.getElementById("app-accent"),
+  appAccentPicker: document.getElementById("app-accent-picker"),
+  appAccentHex: document.getElementById("app-accent-hex"),
   accentSwatches: document.getElementById("accent-swatches"),
   appAnimations: document.getElementById("app-animations"),
   appStealth: document.getElementById("app-stealth"),
@@ -830,23 +842,106 @@ function openEditSitePrompt(site) {
   });
 }
 
-async function updateAccentColor(accentColor) {
-  const res = await sendMessage(MESSAGE_TYPES.UPDATE_APPEARANCE_SETTINGS, {
-    accentColor,
+let accentSaveSeq = 0;
+let customAccentTimer = null;
+
+function syncSwatchSelection(activeAccent) {
+  const buttons = els.accentSwatches.querySelectorAll(".accent-swatch");
+  buttons.forEach((btn) => {
+    const isMatch = btn.dataset.accent === activeAccent;
+    btn.classList.toggle("active", isMatch);
+    btn.setAttribute("aria-checked", String(isMatch));
   });
+}
+
+function getDisplayHexForAccent(accentColor, customHex) {
+  if (accentColor === "custom" && customHex) return customHex;
+  const preset = ACCENT_PALETTE.find((item) => item.id === accentColor);
+  return preset ? preset.hex : "#0f62fe";
+}
+
+function applyAccentUiState(accentColor, customAccentHex) {
+  const nextAppearance = {
+    ...(statusData?.appearance || {}),
+    accentColor,
+    ...(customAccentHex ? { customAccentHex } : {}),
+  };
+  if (statusData) {
+    statusData.appearance = nextAppearance;
+  }
+  applyAppearance(nextAppearance);
+  syncSwatchSelection(accentColor);
+  els.appAccent.value = accentColor;
+  const displayHex = getDisplayHexForAccent(
+    accentColor,
+    nextAppearance.customAccentHex,
+  );
+  els.appAccentPicker.value = displayHex;
+  els.appAccentHex.value = displayHex;
+}
+
+async function persistAccentSettings(patch) {
+  const seq = ++accentSaveSeq;
+  const res = await sendMessage(MESSAGE_TYPES.UPDATE_APPEARANCE_SETTINGS, patch);
+  if (seq !== accentSaveSeq) return;
   if (res.ok) {
+    if (statusData) statusData.appearance = res.data;
     applyAppearance(res.data);
-    renderAccentSwatches(res.data.accentColor);
-    els.appAccent.value = res.data.accentColor;
-    showToast("Accent color updated.", "success");
+  } else {
+    const msg = res.error?.message || "Failed to save accent color.";
+    if (msg.toLowerCase().includes("invalid accent color")) {
+      showToast(
+        "Reload BrowseGuard in edge://extensions or chrome://extensions to update the background service, then try again.",
+        "warning",
+        5000,
+      );
+    } else {
+      showToast(msg, "danger");
+    }
+  }
+}
+
+async function updateAccentColor(accentColor) {
+  if (accentColor === "custom") {
+    const hex = /^#[0-9a-fA-F]{6}$/.test(els.appAccentHex.value.trim())
+      ? els.appAccentHex.value.trim().toLowerCase()
+      : els.appAccentPicker.value.toLowerCase();
+    applyAccentUiState("custom", hex);
+    await persistAccentSettings({ accentColor: "custom", customAccentHex: hex });
+    return;
+  }
+  applyAccentUiState(accentColor);
+  await persistAccentSettings({ accentColor });
+}
+
+function handleCustomColorInput(hexValue, immediatePersist = false) {
+  const normalized = hexValue.trim().toLowerCase();
+  if (!/^#[0-9a-fA-F]{6}$/.test(normalized)) return;
+  applyAccentUiState("custom", normalized);
+  if (customAccentTimer) {
+    clearTimeout(customAccentTimer);
+    customAccentTimer = null;
+  }
+  if (immediatePersist) {
+    persistAccentSettings({ accentColor: "custom", customAccentHex: normalized });
+  } else {
+    customAccentTimer = setTimeout(() => {
+      customAccentTimer = null;
+      persistAccentSettings({ accentColor: "custom", customAccentHex: normalized });
+    }, 120);
   }
 }
 
 function renderAccentSwatches(activeAccent) {
+  if (els.accentSwatches.childElementCount === ACCENT_PALETTE.length) {
+    syncSwatchSelection(activeAccent);
+    return;
+  }
   els.accentSwatches.textContent = "";
   for (const item of ACCENT_PALETTE) {
     const btn = document.createElement("button");
     btn.type = "button";
+    btn.dataset.accent = item.id;
     btn.className = `accent-swatch${item.id === activeAccent ? " active" : ""}`;
     btn.style.backgroundColor = item.hex;
     btn.title = item.label;
@@ -860,9 +955,13 @@ function renderAccentSwatches(activeAccent) {
 
 function renderAppearance(data) {
   const activeAccent = data.appearance.accentColor || "blue";
+  const customHex = data.appearance.customAccentHex || "#0f62fe";
   els.appTheme.value = data.appearance.theme || "system";
   els.appAccent.value = activeAccent;
   renderAccentSwatches(activeAccent);
+  const displayHex = getDisplayHexForAccent(activeAccent, customHex);
+  els.appAccentPicker.value = displayHex;
+  els.appAccentHex.value = displayHex;
   els.appAnimations.checked = data.appearance.animationsEnabled !== false;
   els.appStealth.checked = Boolean(data.appearance.stealthMode);
   els.appGreeting.value = data.appearance.lockGreeting || "";
@@ -1567,10 +1666,16 @@ document.getElementById("btn-preview-lock").addEventListener("click", () => {
 });
 
 els.appTheme.addEventListener("change", async () => {
+  const theme = els.appTheme.value;
+  if (statusData && statusData.appearance) {
+    statusData.appearance.theme = theme;
+    applyAppearance(statusData.appearance);
+  }
   const res = await sendMessage(MESSAGE_TYPES.UPDATE_APPEARANCE_SETTINGS, {
-    theme: els.appTheme.value,
+    theme,
   });
   if (res.ok) {
+    if (statusData) statusData.appearance = res.data;
     applyAppearance(res.data);
     showToast("Theme updated.", "success");
   }
@@ -1578,6 +1683,35 @@ els.appTheme.addEventListener("change", async () => {
 
 els.appAccent.addEventListener("change", async () => {
   await updateAccentColor(els.appAccent.value);
+});
+
+els.appAccentPicker.addEventListener("input", () => {
+  handleCustomColorInput(els.appAccentPicker.value, false);
+});
+
+els.appAccentPicker.addEventListener("change", () => {
+  handleCustomColorInput(els.appAccentPicker.value, true);
+});
+
+els.appAccentHex.addEventListener("input", () => {
+  const raw = els.appAccentHex.value.trim();
+  if (/^#[0-9a-fA-F]{6}$/.test(raw)) {
+    handleCustomColorInput(raw, false);
+  }
+});
+
+els.appAccentHex.addEventListener("change", () => {
+  const raw = els.appAccentHex.value.trim();
+  if (/^#[0-9a-fA-F]{6}$/.test(raw)) {
+    handleCustomColorInput(raw, true);
+  } else {
+    showToast("Enter a valid 6-digit hex color (e.g., #0f62fe).", "warning");
+    const fallback = getDisplayHexForAccent(
+      statusData?.appearance?.accentColor || "blue",
+      statusData?.appearance?.customAccentHex,
+    );
+    els.appAccentHex.value = fallback;
+  }
 });
 
 els.appAnimations.addEventListener("change", async () => {

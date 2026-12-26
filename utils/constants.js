@@ -67,14 +67,24 @@ export const THEMES = Object.freeze({
 
 export const ACCENT_COLORS = Object.freeze({
   BLUE: 'blue',
+  COBALT: 'cobalt',
+  SAPPHIRE: 'sapphire',
   INDIGO: 'indigo',
   TEAL: 'teal',
   EMERALD: 'emerald',
+  MINT: 'mint',
+  FOREST: 'forest',
   CYAN: 'cyan',
   VIOLET: 'violet',
-  AMBER: 'amber',
+  PURPLE: 'purple',
+  FUCHSIA: 'fuchsia',
+  ROSE: 'rose',
   CRIMSON: 'crimson',
-  SLATE: 'slate'
+  CORAL: 'coral',
+  AMBER: 'amber',
+  BRONZE: 'bronze',
+  SLATE: 'slate',
+  CHARCOAL: 'charcoal'
 });
 
 export const INACTIVITY_PRESETS = Object.freeze([
@@ -116,6 +126,7 @@ export const DEFAULT_APPEARANCE_SETTINGS = Object.freeze({
   theme: THEMES.SYSTEM,
   animationsEnabled: true,
   accentColor: ACCENT_COLORS.BLUE,
+  customAccentHex: '#0f62fe',
   stealthMode: false,
   lockGreeting: ''
 });
